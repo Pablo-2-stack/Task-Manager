@@ -1,0 +1,24 @@
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+#Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local Data
+data/tasks.json
