@@ -1,36 +1,56 @@
 import tkinter as tk
 from tkinter import ttk
+import customtkinter as ctk
+from tkcalendar import DateEntry
+from datetime import datetime
 
-
-class CalendarioWidget(tk.Frame):
-    def __init__(self, parent, **kwargs):
-        super().__init__(parent, **kwargs)
-        self.date_select = None
+class CalendarioWidget(ctk.CTkFrame):
+    def __init__(self, parent, on_date_selected=None, **kwargs):
+        super().__init__(parent, fg_color="transparent", **kwargs)
+        self.date_select = tk.StringVar()
+        self.callback_selected = on_date_selected
         self.build_widget()
     
     def build_widget(self):
 
-        tk.Label(self, text="Select Date", font=("Segoe UI", 15, "bold")).pack(pady=5)
-        self.label_date = tk.Label(self, text="Enero 2026", font=("Segoe UI", 18))
+        self.label_date = ctk.CTkLabel(self, text=datetime.today().strftime("%B %Y"), font=("Segoe UI", 18))
         self.label_date.pack(pady=5)
 
-        frame_days = tk.Frame(self)
-        frame_days.pack(pady=10)
+        self.entry_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.entry_frame.pack(pady=5)
+        
+        self.dateentry = DateEntry(
+            self.entry_frame,
+            textvariable=self.date_select,
+            width=20,
+            background="#195c72",
+            foreground='white',
+            borderwidth=1,
+            font=("Segoe UI", 12),
+            year=datetime.today().year,
+            month=datetime.today().month,
+            day=datetime.today().day,
+            showweeknumbers=False,
+            selectbackground="#013c4f",
+            cursor="hand2",
+            state = "readonly"
+        )
+        self.dateentry.pack(pady=5)
+        self.dateentry.bind("<<DateEntrySelected>>", self.on_date_change)
 
-        days_of_week = ["L", "T", "W", "T", "F", "S", "S"]
-
-        for i, day in enumerate(days_of_week):
-            tk.Label(frame_days, text=day, font=("Arial", 9, "bold")).grid(row=0, column=i)
-
-        for i in range(1,32):
-            row = (i-1)//7 + 1
-            col = (i-1)%7
-            butt = tk.Button(frame_days, text=str(i), width=3, command=lambda d=i: self.date_select(d))
-            butt.grid(row=row, column=col, padx=2, pady=2)
-
-        def date_select(self, day):
-            self.date_select = day
-            print(f"Selected date: {day} Enero 2026")
-
-            if hasattr(self, 'callback_selected'):
-                self.callback_selected(day)
+    def get_date(self):
+        return self.dateentry.get_date()
+    
+    def on_date_change(self, event):
+        try:
+            selected_date = self.get_date()
+            print(f"Selected date: {selected_date}")
+            if selected_date:
+                month_year = selected_date.strftime("%B %Y")
+                self.label_date.configure(text=month_year)
+                
+                if self.callback_selected:
+                    self.callback_selected(selected_date)
+        except Exception as e:
+            print(f"Error updating date: {e}")
+    
